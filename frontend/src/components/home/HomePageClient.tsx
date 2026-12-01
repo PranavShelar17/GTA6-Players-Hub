@@ -17,6 +17,9 @@ import { CommunityHighlightsSection } from "./CommunityHighlightsSection";
 import { PCCompatibilitySection } from "./PCCompatibilitySection";
 import { ProblemSolverSection } from "./ProblemSolverSection";
 import { HomeSearch } from "./HomeSearch";
+import { PCLaunchCountdown } from "./PCLaunchCountdown";
+import { NewUserWelcomeBanner } from "./NewUserWelcomeBanner";
+import { HowItWorksSection } from "./HowItWorksSection";
 
 export function HomePageClient() {
   const { profile, preferences, isAuthenticated } = useAuth();
@@ -59,8 +62,17 @@ export function HomePageClient() {
 
   return (
     <div className="flex flex-col gap-16 pb-20">
+      {/* 0. NEW-USER WELCOME BANNER (dismissible, stored in localStorage) */}
+      <NewUserWelcomeBanner />
+
       {/* 1. HERO SECTION */}
       <HeroSection onOpenSearch={() => setIsSearchOpen(true)} />
+
+      {/* 1b. PC LAUNCH COUNTDOWN — active until PC release */}
+      <PCLaunchCountdown />
+
+      {/* 1c. HOW IT WORKS — 3-step guide for new visitors */}
+      {!isAuthenticated && <HowItWorksSection />}
 
       {/* 2. PERSONALIZED DASHBOARD WIDGET (LOGGED-IN USERS) */}
       {isAuthenticated && <PersonalizedDashboardWidget />}

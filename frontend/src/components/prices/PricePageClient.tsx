@@ -106,8 +106,8 @@ export function PricePageClient({
           setProducts(prods);
           setDeals(dls);
         }
-      } catch (err) {
-        console.error("Failed to load price data:", err);
+      } catch {
+        // Fallback prices remain active
       } finally {
         if (isMounted) setLoading(false);
       }

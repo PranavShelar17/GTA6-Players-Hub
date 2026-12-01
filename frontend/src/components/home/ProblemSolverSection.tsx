@@ -1,120 +1,140 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { 
-  Wrench, 
-  Bot, 
-  ArrowRight, 
-  AlertCircle, 
-  Zap, 
-  Gamepad2, 
-  Layers, 
-  HelpCircle 
+import {
+  Wrench,
+  Bot,
+  ArrowRight,
+  AlertCircle,
+  Zap,
+  Gamepad2,
+  Layers,
+  Terminal,
+  Activity,
+  Cpu
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ThreeDCard } from "@/components/gta6/ThreeDCard";
 
 export function ProblemSolverSection() {
   const commonCategories = [
     {
-      title: "Game Crashes & CTD",
-      desc: "Instant crash analysis, memory dump inspections, and Windows event log resolutions.",
+      title: "Game Crashes & Memory Leaks",
+      desc: "DirectX 12 memory dump inspections, VRAM overflow fixes, and Windows crash telemetry debugging.",
       icon: AlertCircle,
-      tag: "Stability",
-      color: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+      tag: "CRASH TELEMETRY",
+      color: "#ff2d8d",
+      glowColor: "pink" as const,
     },
     {
-      title: "Low FPS & Micro-Stuttering",
-      desc: "Frame-pacing diagnostics, shader compilation stutters, and optimal settings profiles.",
+      title: "Micro-Stuttering & Shader Comp",
+      desc: "PSO shader compilation stutter analysis, DirectStorage buffer tuning, and frame-time pacing profiles.",
       icon: Zap,
-      tag: "Performance",
-      color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+      tag: "PERFORMANCE CORE",
+      color: "#ffd700",
+      glowColor: "gold" as const,
     },
     {
-      title: "GPU Driver Compatibility",
-      desc: "Clean DDU driver guides, DirectX 12 Ultimate requirements, and Vulkan layer checks.",
+      title: "Display Driver Overhauls",
+      desc: "NVIDIA Clean DDU sequences, AMD Vulkan runtime layers, and HDR tone mapping calibrations.",
       icon: Layers,
-      tag: "Drivers",
-      color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+      tag: "GRAPHICS STACK",
+      color: "#00f0ff",
+      glowColor: "cyan" as const,
     },
     {
-      title: "Controller & Haptic Setup",
-      desc: "PlayStation DualSense haptics, Xbox wireless latency, and keybinding solutions.",
+      title: "Controller & Haptic Feedback",
+      desc: "PlayStation DualSense adaptive trigger support on PC, wireless polling rates, and keybind calibrations.",
       icon: Gamepad2,
-      tag: "Input",
-      color: "text-sky-400 bg-sky-500/10 border-sky-500/20",
+      tag: "INPUT SUBSYSTEM",
+      color: "#ff6b35",
+      glowColor: "orange" as const,
     },
   ];
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-      <div className="rounded-2xl border border-[#202738] bg-gradient-to-br from-[#10141f] via-[#0d1017] to-[#090b10] p-6 sm:p-10 relative overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute top-0 left-0 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full perspective-1000">
+      <div className="gta-chamfer-lg rounded-3xl border border-white/15 bg-gradient-to-br from-[#0e1429]/65 via-[#080c1a]/70 to-[#04060d]/75 p-6 sm:p-12 relative overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+        {/* Glow ambient */}
+        <div className="absolute top-0 left-0 w-96 h-96 bg-[#ff2d8d]/10 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#00f0ff]/10 rounded-full blur-[140px] pointer-events-none" />
 
         <div className="relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold mb-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ff2d8d]/10 border border-[#ff2d8d]/30 text-[#ff2d8d] text-xs font-mono font-bold uppercase tracking-widest mb-3">
                 <Bot className="w-3.5 h-3.5" />
-                <span>AI Technical Problem Solver</span>
+                <span>NEURAL GAMING DIAGNOSTICS</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                Instant Solutions for Gaming Issues
+              <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+                AI TECHNICAL{" "}
+                <span className="gta-cyan-text">TROUBLESHOOTER</span>
               </h2>
-              <p className="text-sm text-slate-400 mt-1 max-w-xl">
-                Diagnose technical errors, game launch freezes, and performance bottlenecks using verified solutions and AI-assisted troubleshooting.
+              <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-xl">
+                Describe crashes, error codes, or framerate stutters in natural language to receive instant, verified fix procedures.
               </p>
             </div>
 
-            <Link href="/problem-solver" className="shrink-0">
-              <Button variant="primary" size="md" className="gap-2 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white border-0 shadow-lg shadow-sky-950/20">
-                <Wrench className="w-4 h-4" />
-                Launch Problem Solver
+            <Link href="/problem-solver">
+              <Button variant="primary" size="lg" className="gap-2 font-mono">
+                <Terminal className="w-4 h-4" />
+                LAUNCH AI DIAGNOSTIC CONSOLE
+                <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
           </div>
 
-          {/* 4 Diagnostic Category Cards */}
+          {/* 3D Category Matrix */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {commonCategories.map((cat, idx) => (
-              <Link
-                key={idx}
-                href="/problem-solver"
-                className="group p-4 rounded-xl border border-[#1f2638] bg-[#121522] hover:border-sky-500/40 hover:bg-[#141828] transition-all duration-200 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className={`p-2 rounded-lg border ${cat.color}`}>
-                      <cat.icon className="w-4 h-4" />
+            {commonCategories.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <Link key={cat.title} href="/problem-solver" className="block h-full group">
+                  <ThreeDCard depth={18} glowColor={cat.glowColor} className="h-full flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <div
+                          className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                          style={{
+                            background: `${cat.color}15`,
+                            border: `1px solid ${cat.color}40`,
+                          }}
+                        >
+                          <Icon className="w-5 h-5" style={{ color: cat.color }} />
+                        </div>
+                        <span
+                          className="text-[9px] font-mono font-bold px-2 py-0.5 rounded border uppercase tracking-wider"
+                          style={{
+                            color: cat.color,
+                            borderColor: `${cat.color}40`,
+                            background: `${cat.color}10`,
+                          }}
+                        >
+                          {cat.tag}
+                        </span>
+                      </div>
+
+                      <h3 className="text-base font-black text-white group-hover:text-[#00f0ff] transition-colors mb-2">
+                        {cat.title}
+                      </h3>
+                      <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                        {cat.desc}
+                      </p>
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      {cat.tag}
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-bold text-white group-hover:text-sky-400 transition-colors mb-1.5">
-                    {cat.title}
-                  </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {cat.desc}
-                  </p>
-                </div>
 
-                <div className="pt-4 mt-2 border-t border-[#1b2130] flex items-center justify-between text-[11px] text-sky-400 font-semibold group-hover:translate-x-0.5 transition-transform">
-                  <span>Explore Guides</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </Link>
-            ))}
+                    <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                      <span className="flex items-center gap-1 text-emerald-400">
+                        <Activity className="w-3 h-3" /> ONLINE
+                      </span>
+                      <span className="text-[#00f0ff] group-hover:underline">FIX ISSUE →</span>
+                    </div>
+                  </ThreeDCard>
+                </Link>
+              );
+            })}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-[#1a202e] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <HelpCircle className="w-4 h-4 text-sky-400" />
-              Have a rare or specific bug? Paste error codes or crash logs directly into the solver.
-            </span>
-            <Link href="/problem-solver" className="text-sky-400 hover:text-sky-300 font-semibold">
-              Browse Error Code Encyclopedia →
-            </Link>
-          </div>
         </div>
       </div>
     </section>

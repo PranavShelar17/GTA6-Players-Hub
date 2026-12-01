@@ -78,8 +78,8 @@ export function SavedContentClient() {
         } else {
           setItems([]);
         }
-      } catch (err) {
-        console.error("Error loading saved items:", err);
+      } catch {
+        setItems([]);
       } finally {
         setIsLoading(false);
       }

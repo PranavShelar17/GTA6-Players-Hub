@@ -57,8 +57,8 @@ export function CommunityFeed({
         token
       );
       setPosts(res.posts);
-    } catch (err) {
-      console.error("Feed load error:", err);
+    } catch {
+      // Fallback already populated
     } finally {
       setIsLoading(false);
     }

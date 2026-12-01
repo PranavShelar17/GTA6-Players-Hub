@@ -60,8 +60,8 @@ export function PriceDetailPageClient({
           setComparison(comp);
           setHistory(hist);
         }
-      } catch (err) {
-        console.error("Failed to update regional comparison:", err);
+      } catch {
+        // Keep current regional comparison
       }
     }
 

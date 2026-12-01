@@ -116,8 +116,8 @@ export function PCCompatibilityClient({
           is_primary: primary.is_primary,
         });
       }
-    } catch (err) {
-      console.error("Error loading user profiles:", err);
+    } catch {
+      // Offline / no saved profiles
     }
   }, [token, currentSpecs]);
 
@@ -126,8 +126,8 @@ export function PCCompatibilityClient({
     try {
       const data = await fetchCompatibilityHistory(20, 0, token);
       setHistory(data);
-    } catch (err) {
-      console.error("Error loading user check history:", err);
+    } catch {
+      // Offline / no saved history
     }
   }, [token]);
 

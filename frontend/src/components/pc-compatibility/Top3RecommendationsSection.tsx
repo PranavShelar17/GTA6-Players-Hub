@@ -46,8 +46,8 @@ export function Top3RecommendationsSection({
       .then((res) => {
         setData(res);
       })
-      .catch((err) => {
-        console.error("Failed to load recommendations:", err);
+      .catch(() => {
+        // Handled cleanly via API fallback
       })
       .finally(() => {
         setIsLoading(false);

@@ -1,14 +1,19 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { 
-  Sparkles, 
-  Newspaper, 
-  Tag, 
-  ShieldCheck, 
-  HelpCircle,
-  Search
+import {
+  Newspaper,
+  Tag,
+  ShieldCheck,
+  Monitor,
+  Search,
+  Zap,
+  Flame,
+  Radio,
+  Crosshair
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { ThreeDCard } from "@/components/gta6/ThreeDCard";
 
 interface HeroSectionProps {
   onOpenSearch?: () => void;
@@ -16,88 +21,151 @@ interface HeroSectionProps {
 
 export function HeroSection({ onOpenSearch }: HeroSectionProps) {
   return (
-    <section className="relative overflow-hidden border-b border-[#1c2230] bg-gradient-to-b from-[#11131b] via-[#0b0c11] to-[#090a0f] pt-16 pb-20 sm:pt-24 sm:pb-28">
-      {/* Background radial ambient lights */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-b from-orange-500/15 via-rose-600/10 to-transparent blur-3xl pointer-events-none rounded-full" />
-      <div className="absolute -top-32 -right-32 w-96 h-96 bg-rose-600/10 blur-[120px] pointer-events-none rounded-full" />
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-orange-500/10 blur-[120px] pointer-events-none rounded-full" />
+    <section className="relative overflow-hidden min-h-[85vh] flex flex-col justify-center pt-8 pb-16 sm:pt-14 sm:pb-24 perspective-1000 bg-transparent">
+      
+      {/* ── Top Leonida Telemetry Header ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-slate-300 border-b border-white/15 pb-3">
+          <div className="flex items-center gap-2 text-[#00f0ff]">
+            <Radio className="w-3.5 h-3.5 animate-pulse text-[#ff2d8d]" />
+            <span className="font-bold tracking-wider text-white">LEONIDA BROADCAST NETWORK</span>
+            <span className="text-slate-500">•</span>
+            <span className="text-[#00f0ff]">GTA VI LIVE TRAILER THEME</span>
+          </div>
+          <div className="flex items-center gap-4 text-slate-300">
+            <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              ROCKSTAR GAMES LIVE WIRE
+            </span>
+            <span className="hidden sm:inline">25°46′32″N 80°11′32″W</span>
+          </div>
+        </div>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        {/* Sub-badge pill */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-semibold mb-6">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>The Premier Grand Theft Auto VI Player Intelligence Platform</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center w-full">
+
+        {/* ── Main 3D Title with Chrome & Sunset Neon ── */}
+        <div className="relative mb-4">
+          <h1 className="text-6xl sm:text-8xl lg:text-9xl font-black tracking-tight text-white leading-none drop-shadow-[0_15px_45px_rgba(0,0,0,0.95)]">
+            VICE{" "}
+            <span
+              className="gta-gradient-text italic tracking-wider inline-block"
+              style={{
+                textShadow:
+                  "0 0 45px rgba(255,45,141,0.8), 0 0 110px rgba(255,107,53,0.5)",
+              }}
+            >
+              CITY
+            </span>
+          </h1>
+
+          <div className="mt-3 flex items-center justify-center gap-3">
+            <span className="h-0.5 w-12 sm:w-32 bg-gradient-to-r from-transparent to-[#00f0ff]" />
+            <h2 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-widest text-[#00f0ff] uppercase font-mono drop-shadow-[0_0_25px_rgba(0,240,255,0.8)]">
+              GRAND THEFT AUTO VI // PLAYER HUB
+            </h2>
+            <span className="h-0.5 w-12 sm:w-32 bg-gradient-to-l from-transparent to-[#ff2d8d]" />
+          </div>
         </div>
 
-        {/* Main Heading */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white max-w-4xl mx-auto leading-tight mb-6">
-          WELCOME TO <span className="sunset-gradient-text">VICE CITY</span>
+        {/* Sub-description */}
+        <p className="text-base sm:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed mb-10 font-mono drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
+          The premier Grand Theft Auto VI intelligence platform.
           <br />
-          <span className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-slate-300">
-            GTA 6 PLAYER HUB
+          <span className="text-slate-300 text-xs sm:text-sm">
+            Official Trailer Stream • PC Compatibility Diagnostics • Global Price Radar • Community Matrix
           </span>
-        </h1>
-
-        {/* Supporting description */}
-        <p className="text-base sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed mb-8">
-          Verified news from official sources, worldwide price intelligence, hardware compatibility diagnostics, an AI-powered technical problem solver, and a dedicated player community.
         </p>
 
-        {/* Action CTAs */}
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10">
-          <Link href="/news">
-            <Button variant="primary" size="lg" className="gap-2 shadow-lg shadow-orange-500/20">
-              <Newspaper className="w-4 h-4" />
-              Explore GTA 6 News
-            </Button>
+        {/* ── Core Navigation Action Buttons Floating Over Trailer ── */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
+          <Link href="/news" className="group">
+            <button className="gta-chamfer relative overflow-hidden inline-flex items-center gap-2.5 px-8 py-4 font-black text-sm uppercase tracking-wider text-white bg-gradient-to-r from-[#ff5500] via-[#ff2d8d] to-[#ff007f] shadow-[0_0_30px_rgba(255,45,141,0.6)] hover:shadow-[0_0_50px_rgba(255,45,141,0.9)] hover:scale-105 active:scale-95 transition-all duration-300">
+              <Newspaper className="w-4 h-4 text-white" />
+              <span>Explore News</span>
+            </button>
           </Link>
-          <Link href="/price-deals">
-            <Button variant="secondary" size="lg" className="gap-2">
-              <Tag className="w-4 h-4" />
-              Find Best Deals
-            </Button>
+
+          <Link href="/pc-compatibility" className="group">
+            <button className="gta-chamfer relative overflow-hidden inline-flex items-center gap-2.5 px-8 py-4 font-black text-sm uppercase tracking-wider text-[#00f0ff] bg-black/60 border border-[#00f0ff]/50 shadow-[0_0_25px_rgba(0,240,255,0.3)] hover:bg-[#00f0ff]/20 hover:border-[#00f0ff] hover:shadow-[0_0_40px_rgba(0,240,255,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 backdrop-blur-xl">
+              <Monitor className="w-4 h-4 text-[#00f0ff]" />
+              <span>PC Spec Checker</span>
+            </button>
           </Link>
+
+          <Link href="/price-deals" className="group">
+            <button className="gta-chamfer relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-4 font-black text-sm uppercase tracking-wider text-[#ffd700] bg-black/60 border border-[#ffd700]/40 hover:bg-[#ffd700]/20 hover:border-[#ffd700] hover:shadow-[0_0_30px_rgba(255,215,0,0.5)] hover:scale-105 active:scale-95 transition-all duration-300 backdrop-blur-xl">
+              <Tag className="w-4 h-4 text-[#ffd700]" />
+              <span>Find Best Deals</span>
+            </button>
+          </Link>
+
           {onOpenSearch && (
-            <Button
-              variant="outline"
-              size="lg"
-              className="gap-2 border-[#2a3246] hover:border-orange-500/50"
+            <button
               onClick={onOpenSearch}
+              className="gta-chamfer inline-flex items-center gap-2 px-6 py-4 font-bold text-sm text-slate-200 bg-black/60 border border-white/20 hover:bg-black/80 hover:text-white hover:border-[#00f0ff]/60 transition-all duration-200 backdrop-blur-xl shadow-xl"
             >
-              <Search className="w-4 h-4" />
-              Quick Discovery
-              <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-[#1c2232] rounded border border-[#2b334a] text-slate-400">
+              <Search className="w-4 h-4 text-[#00f0ff]" />
+              <span>Search</span>
+              <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-white/10 rounded border border-white/15 text-slate-300">
                 Ctrl+K
               </kbd>
-            </Button>
+            </button>
           )}
         </div>
 
-        {/* Key Platform Facts Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8 border-t border-[#1a1f2c]">
-          <div className="p-3 text-center">
-            <div className="text-2xl font-black text-white">Fall 2025</div>
-            <div className="text-xs text-slate-400 mt-0.5">Target Launch Window</div>
-          </div>
-          <div className="p-3 text-center">
-            <div className="text-2xl font-black text-orange-400">PS5 & XSX/S</div>
-            <div className="text-xs text-slate-400 mt-0.5">Confirmed Consoles</div>
-          </div>
-          <div className="p-3 text-center">
-            <div className="text-2xl font-black text-rose-400">PC Pending</div>
-            <div className="text-xs text-slate-400 mt-0.5 flex items-center justify-center gap-1">
-              <HelpCircle className="w-3 h-3 inline text-slate-500" />
-              <span>Specs Unconfirmed</span>
+        {/* ── 3D Interactive Telemetry Stats Floating Over Video ── */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+          <ThreeDCard depth={15} glowColor="orange">
+            <div className="flex flex-col items-center">
+              <span className="text-[10px] font-mono font-bold tracking-widest text-[#ff6b35] uppercase mb-1">
+                LAUNCH TARGET
+              </span>
+              <div className="text-3xl font-black text-white tracking-tight">2025</div>
+              <div className="text-[11px] text-slate-300 mt-1">PlayStation 5 &amp; Xbox Series</div>
             </div>
-          </div>
-          <div className="p-3 text-center">
-            <div className="text-2xl font-black text-emerald-400 flex items-center justify-center gap-1">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
-              <span>100% Verified</span>
+          </ThreeDCard>
+
+          <ThreeDCard depth={15} glowColor="cyan">
+            <div className="flex flex-col items-center">
+              <span className="text-[10px] font-mono font-bold tracking-widest text-[#00f0ff] uppercase mb-1">
+                PC PLATFORM
+              </span>
+              <div className="text-3xl font-black text-[#00f0ff] tracking-tight flex items-center gap-1.5">
+                <Zap className="w-5 h-5 animate-pulse" />
+                <span>IN QUEUE</span>
+              </div>
+              <div className="text-[11px] text-slate-300 mt-1">Live Countdown Active</div>
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Strict Editorial Labels</div>
-          </div>
+          </ThreeDCard>
+
+          <ThreeDCard depth={15} glowColor="pink">
+            <div className="flex flex-col items-center">
+              <span className="text-[10px] font-mono font-bold tracking-widest text-[#ff2d8d] uppercase mb-1">
+                VERIFICATION
+              </span>
+              <div className="text-3xl font-black text-white tracking-tight flex items-center gap-1.5">
+                <ShieldCheck className="w-6 h-6 text-[#ff2d8d]" />
+                <span>100% RSG</span>
+              </div>
+              <div className="text-[11px] text-slate-300 mt-1">Strict Editorial Filtering</div>
+            </div>
+          </ThreeDCard>
+
+          <ThreeDCard depth={15} glowColor="gold">
+            <div className="flex flex-col items-center">
+              <span className="text-[10px] font-mono font-bold tracking-widest text-[#ffd700] uppercase mb-1">
+                PLAYER STATUS
+              </span>
+              <div className="text-3xl font-black text-[#ffd700] tracking-tight flex items-center gap-1.5">
+                <Flame className="w-6 h-6 text-[#ffd700]" />
+                <span>ONLINE</span>
+              </div>
+              <div className="text-[11px] text-slate-300 mt-1">Global Community Hub</div>
+            </div>
+          </ThreeDCard>
         </div>
+
       </div>
     </section>
   );

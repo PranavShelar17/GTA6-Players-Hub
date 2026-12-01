@@ -56,8 +56,7 @@ export function PCRecommendationComparisonTable({
         }
       })
       .catch((err) => {
-        console.error("Failed to load user vs recommendation comparison:", err);
-        setErrorMsg(err.message || "Failed to compare your hardware with recommendations.");
+        setErrorMsg(err?.message || "Failed to compare your hardware with recommendations.");
       })
       .finally(() => {
         setIsLoading(false);

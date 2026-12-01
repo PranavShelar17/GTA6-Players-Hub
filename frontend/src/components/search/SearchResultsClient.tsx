@@ -114,8 +114,7 @@ export function SearchResultsClient() {
           setTotalCount(0);
           setTotalPages(1);
         }
-      } catch (err) {
-        console.error("Search error:", err);
+      } catch {
         setResults([]);
       } finally {
         setIsLoading(false);

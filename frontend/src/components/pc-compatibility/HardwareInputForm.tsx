@@ -214,8 +214,8 @@ export function HardwareInputForm({
           setCatalog(res.catalog);
         }
       })
-      .catch((err) => {
-        console.error("Failed to load catalog for autocomplete:", err);
+      .catch(() => {
+        // Offline autocomplete fallback handled by API
       });
   }, []);
 

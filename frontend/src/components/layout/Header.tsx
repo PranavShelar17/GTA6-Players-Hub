@@ -31,12 +31,12 @@ import { SearchOverlay } from "@/components/search/SearchOverlay";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { name: "Home", href: "/", icon: Flame },
-  { name: "Gaming Community", href: "/community", icon: Users },
-  { name: "News & Updates", href: "/news", icon: Newspaper },
-  { name: "PC Compatibility", href: "/pc-compatibility", icon: Cpu },
-  { name: "Problem Solver", href: "/problem-solver", icon: Wrench },
-  { name: "Price & Deals", href: "/price-deals", icon: Tag },
+  { name: "Home", href: "/", icon: Flame, tooltip: "Back to the home page" },
+  { name: "Community", href: "/community", icon: Users, tooltip: "Chat & meet other GTA 6 players" },
+  { name: "News", href: "/news", icon: Newspaper, tooltip: "Official GTA 6 news & announcements" },
+  { name: "PC Checker", href: "/pc-compatibility", icon: Cpu, tooltip: "Find out if your PC can run GTA 6" },
+  { name: "Fix Problems", href: "/problem-solver", icon: Wrench, tooltip: "AI helper for crashes, bugs & errors" },
+  { name: "Best Price", href: "/price-deals", icon: Tag, tooltip: "Compare prices & find the cheapest deal" },
 ];
 
 export function Header() {
@@ -76,17 +76,20 @@ export function Header() {
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#1c212e] bg-[#090a0f]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-black/40 backdrop-blur-xl" style={{ boxShadow: "0 4px 30px rgba(0,0,0,0.5), 0 1px 0 rgba(0,240,255,0.15)" }}>
+      {/* 3D Neon Horizon Underline */}
+      <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#ff2d8d]/60 to-transparent" />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
           
           {/* Logo & Brand */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <span className="font-black text-xl tracking-tight text-white flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 rounded bg-gradient-to-r from-orange-500 to-rose-600 text-white font-extrabold text-sm tracking-wider">
+            <span className="font-black text-xl tracking-tight text-white flex items-center gap-2">
+              <span className="gta-chamfer px-2.5 py-1 bg-gradient-to-r from-[#ff5500] via-[#ff2d8d] to-[#ff007f] text-white font-black text-xs tracking-widest shadow-[0_0_20px_rgba(255,45,141,0.6)] group-hover:scale-105 transition-transform duration-200">
                 GTA VI
               </span>
-              <span className="group-hover:text-orange-400 transition-colors">
+              <span className="font-extrabold tracking-wider group-hover:text-[#00f0ff] transition-colors duration-200">
                 PLAYER HUB
               </span>
             </span>
@@ -100,14 +103,15 @@ export function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  title={item.tooltip}
                   className={cn(
-                    "px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-150 flex items-center gap-1.5",
+                    "px-3.5 py-1.5 text-xs font-mono font-bold uppercase tracking-wider rounded-lg transition-all duration-200 flex items-center gap-2 border",
                     active
-                      ? "text-orange-400 bg-orange-500/10 font-semibold"
-                      : "text-slate-300 hover:text-white hover:bg-[#141722]"
+                      ? "text-[#00f0ff] bg-[#00f0ff]/10 border-[#00f0ff]/40 shadow-[0_0_15px_rgba(0,240,255,0.25)]"
+                      : "text-slate-300 border-transparent hover:text-white hover:bg-white/5 hover:border-white/10"
                   )}
                 >
-                  <item.icon className={cn("w-4 h-4", active ? "text-orange-400" : "text-slate-400")} />
+                  <item.icon className={cn("w-3.5 h-3.5", active ? "text-[#00f0ff]" : "text-slate-400")} />
                   {item.name}
                 </Link>
               );
@@ -344,14 +348,17 @@ export function Header() {
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "px-3.5 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2.5 transition-colors",
+                    "px-3.5 py-3 rounded-lg text-sm font-medium flex items-start gap-2.5 transition-colors",
                     active
-                      ? "bg-orange-500/15 text-orange-400 font-semibold"
+                      ? "bg-[#ff6b35]/15 text-[#ff6b35] font-semibold"
                       : "text-slate-300 hover:text-white hover:bg-[#161a25]"
                   )}
                 >
-                  <item.icon className={cn("w-4 h-4", active ? "text-orange-400" : "text-slate-400")} />
-                  {item.name}
+                  <item.icon className={cn("w-4 h-4 mt-0.5 shrink-0", active ? "text-[#ff6b35]" : "text-slate-400")} />
+                  <span>
+                    <span className="block">{item.name}</span>
+                    <span className="block text-[11px] font-normal text-slate-500 mt-0.5">{item.tooltip}</span>
+                  </span>
                 </Link>
               );
             })}

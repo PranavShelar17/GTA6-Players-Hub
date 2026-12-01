@@ -28,7 +28,7 @@ export function PersonalizedDashboardWidget() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full -mt-8 relative z-20">
-      <div className="rounded-2xl border border-orange-500/30 bg-gradient-to-r from-[#141726] via-[#10131e] to-[#12141e] p-5 sm:p-6 shadow-2xl shadow-orange-950/20 backdrop-blur-md">
+      <div className="rounded-2xl border border-orange-500/30 bg-gradient-to-r from-[#141726]/70 via-[#10131e]/70 to-[#12141e]/75 p-5 sm:p-6 shadow-2xl shadow-orange-950/20 backdrop-blur-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           
           {/* Left: Avatar & Welcome text */}

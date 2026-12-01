@@ -20,8 +20,8 @@ export default function BookmarksPage() {
       try {
         const res = await fetchUserBookmarks(token);
         setPosts(res.posts);
-      } catch (err) {
-        console.error("Bookmarks error:", err);
+      } catch {
+        setPosts([]);
       } finally {
         setLoadingPosts(false);
       }

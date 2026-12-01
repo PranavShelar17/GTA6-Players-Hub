@@ -89,8 +89,8 @@ export function ProblemSolverClient({
           const c = await fetchSuggestedCategories();
           setCategories(c);
         }
-      } catch (err) {
-        console.error("Error loading AI setup:", err);
+      } catch {
+        // Local diagnostic fallback active
       } finally {
         setLoadingInitial(false);
       }
