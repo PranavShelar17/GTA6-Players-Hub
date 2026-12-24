@@ -28,10 +28,26 @@ export interface ReadinessData {
   timestamp: string;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+import { getApiBaseUrl } from "./apiConfig";
 
 export async function fetchFromApi<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
-  const url = `${API_BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const apiBase = getApiBaseUrl();
+  if (!apiBase) {
+    return {
+      success: false,
+      data: null,
+      error: {
+        code: "STANDALONE_MODE",
+        message: "Running in standalone frontend mode",
+      },
+      meta: {
+        timestamp: new Date().toISOString(),
+        version: "standalone",
+      },
+    };
+  }
+
+  const url = `${apiBase}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
   
   try {
     const res = await fetch(url, {

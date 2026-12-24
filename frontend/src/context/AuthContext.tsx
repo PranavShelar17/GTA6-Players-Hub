@@ -72,7 +72,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+import { getApiBaseUrl } from "@/lib/apiConfig";
+
+const API_BASE = getApiBaseUrl() || "";
 
 // Default demo player state for fallback when Supabase is unconfigured
 const DEMO_USER_ID = "11111111-1111-1111-1111-111111111111";

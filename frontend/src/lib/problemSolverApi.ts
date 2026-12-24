@@ -3,7 +3,9 @@
  * Interfaces with FastAPI Backend at /api/v1/ai/*
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+import { getApiBaseUrl } from "./apiConfig";
+
+const API_BASE_URL = getApiBaseUrl() || "";
 
 // -----------------------------------------------------------------------------
 // Interfaces & Types
@@ -119,6 +121,9 @@ function getAuthHeaders(token?: string | null): HeadersInit {
  */
 export async function fetchAIServiceStatus(): Promise<AIServiceStatus> {
   try {
+    if (!API_BASE_URL) {
+      throw new Error("Standalone mode");
+    }
     const res = await fetch(`${API_BASE_URL}/ai/status`, {
       method: "GET",
       cache: "no-store",
@@ -352,6 +357,9 @@ export async function createConversation(
   token?: string | null
 ): Promise<AIConversationDetail> {
   try {
+    if (!API_BASE_URL) {
+      throw new Error("Standalone mode");
+    }
     const res = await fetch(`${API_BASE_URL}/ai/conversations`, {
       method: "POST",
       headers: getAuthHeaders(token),
@@ -416,6 +424,9 @@ export async function fetchConversations(
   token?: string | null
 ): Promise<AIConversationListResponse> {
   try {
+    if (!API_BASE_URL) {
+      throw new Error("Standalone mode");
+    }
     const res = await fetch(
       `${API_BASE_URL}/ai/conversations?limit=${limit}&offset=${offset}`,
       {
@@ -507,6 +518,9 @@ export async function sendMessage(
   token?: string | null
 ): Promise<AIMessageItem> {
   try {
+    if (!API_BASE_URL) {
+      throw new Error("Standalone mode");
+    }
     const res = await fetch(`${API_BASE_URL}/ai/conversations/${conversationId}/messages`, {
       method: "POST",
       headers: getAuthHeaders(token),

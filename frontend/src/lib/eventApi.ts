@@ -3,7 +3,9 @@
  * Interfaces with FastAPI Backend at /api/v1/events/*
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+import { getApiBaseUrl } from "./apiConfig";
+
+const API_BASE_URL = getApiBaseUrl() || "";
 
 export interface EventCategory {
   id: string;
