@@ -7,11 +7,9 @@ import {
   Cpu,
   Wrench,
   Tag,
-  Users,
   Newspaper,
   Flame,
   Activity,
-  Terminal,
 } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ThreeDCard } from "@/components/gta6/ThreeDCard";
@@ -61,17 +59,6 @@ export function PlatformPillarsSection() {
       colorHex: "#ff2d8d",
       badge: "NEURAL CORE",
       telemetry: "DIAGNOSTIC AGENT",
-    },
-    {
-      title: "Vice City Player Network",
-      category: "COMMUNITY MATRIX",
-      desc: "Connect with verified players, form heist syndicates, share captured 4K in-game photography, and vote on community polls.",
-      icon: Users,
-      href: "/community",
-      glowColor: "cyan" as const,
-      colorHex: "#00f0ff",
-      badge: "LEONIDA HUB",
-      telemetry: "GLOBAL SESSIONS",
     },
     {
       title: "Player Mission Control",

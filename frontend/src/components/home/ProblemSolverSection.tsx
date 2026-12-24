@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import {
-  Wrench,
   Bot,
   ArrowRight,
   AlertCircle,
@@ -11,8 +10,7 @@ import {
   Gamepad2,
   Layers,
   Terminal,
-  Activity,
-  Cpu
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ThreeDCard } from "@/components/gta6/ThreeDCard";

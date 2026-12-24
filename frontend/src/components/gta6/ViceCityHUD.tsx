@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Radio, Volume2, VolumeX, ShieldCheck, MapPin, Sun, Waves } from "lucide-react";
+import { Radio, MapPin, Sun } from "lucide-react";
 
 export function ViceCityHUD() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.2);
-  const [tickerText, setTickerText] = useState(
+  const [volume] = useState(0.2);
+  const [tickerText] = useState(
     "LEONIDA STATE POLICE: CITIZEN ADVISORY IN EFFECT • VICE CITY METRO TRANSIT OPERATIONAL • HIGH TEMPS ON OCEAN BEACH"
   );
   const audioCtxRef = useRef<AudioContext | null>(null);

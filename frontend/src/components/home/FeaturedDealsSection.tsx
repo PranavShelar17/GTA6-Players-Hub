@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ShoppingCart, ShieldCheck } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +21,6 @@ export function FeaturedDealsSection({
   deals,
   preferredCurrency = "INR",
   preferredCountry = "IN",
-  isFallback,
 }: FeaturedDealsSectionProps) {
   if (!deals || deals.length === 0) {
     return (

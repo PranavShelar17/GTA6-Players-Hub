@@ -15,7 +15,10 @@ import {
   HelpCircle,
   Trash2,
   CornerDownLeft,
+  ExternalLink,
+  ShoppingBag,
 } from "lucide-react";
+import { buildLowestPriceStoreLinks } from "@/lib/storePriceSearch";
 import { useAuth } from "@/context/AuthContext";
 import {
   fetchSearchSuggestions,
@@ -233,7 +236,7 @@ export function SearchOverlay() {
               setSelectedIndex(-1);
             }}
             onKeyDown={handleKeyDownInInput}
-            placeholder="Search news, price deals, events, community discussions, help..."
+            placeholder="Search news, deals, products (Amazon, Flipkart, Steam, Google), help..."
             className="w-full bg-transparent text-white placeholder-slate-400 text-sm focus:outline-none"
           />
           {query && (
@@ -314,6 +317,44 @@ export function SearchOverlay() {
               </button>
             </div>
           )}
+
+          {/* Lowest Price Store Comparison (Amazon, Flipkart, Steam, Google) */}
+          <div>
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              <span className="flex items-center gap-1.5">
+                <ShoppingBag className="w-3.5 h-3.5 text-emerald-400" />
+                Lowest Price Search {query.trim() ? `for "${query.trim()}"` : "(Amazon • Flipkart • Steam • Google)"}
+              </span>
+              <span className="text-[10px] text-emerald-400 font-mono">Sorted: Price Low → High</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {buildLowestPriceStoreLinks(query).map((store) => (
+                <a
+                  key={store.id}
+                  href={store.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => saveRecentQuery(query.trim() || "GTA 6")}
+                  className={cn(
+                    "flex items-center justify-between px-3.5 py-2.5 rounded-xl border transition-all group",
+                    store.accentClass
+                  )}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-white">{store.name}</span>
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/30">
+                        {store.badge}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-300/80 truncate mt-0.5">{store.description}</p>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75 group-hover:opacity-100" />
+                </a>
+              ))}
+            </div>
+          </div>
 
           {/* Recent Searches (when input is empty) */}
           {query.trim().length === 0 && recentSearches.length > 0 && (

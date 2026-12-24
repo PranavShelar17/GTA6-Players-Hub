@@ -391,6 +391,7 @@ def get_ai_provider() -> BaseAIProvider:
     """Factory creating the appropriate AI Provider according to environment configuration."""
     provider_name = (settings.AI_PROVIDER or "mock").lower()
     api_key = settings.AI_API_KEY
+    gemini_key = settings.GEMINI_API_KEY or (api_key if provider_name == "gemini" else None)
 
     if provider_name == "openai" and api_key:
         return OpenAIProvider(
@@ -398,12 +399,12 @@ def get_ai_provider() -> BaseAIProvider:
             model=settings.AI_MODEL or "gpt-4o-mini",
             base_url=settings.AI_API_BASE_URL,
         )
-    elif provider_name == "gemini" and api_key:
+    elif gemini_key:
         return GeminiProvider(
-            api_key=api_key,
-            model=settings.AI_MODEL or "gemini-1.5-flash",
+            api_key=gemini_key,
+            model=settings.GEMINI_MODEL or settings.AI_MODEL or "gemini-2.5-flash",
             base_url=settings.AI_API_BASE_URL,
         )
     else:
         # High-fidelity mock mode when API key is unconfigured or provider is "mock"
-        return MockAIProvider(is_configured=bool(api_key))
+        return MockAIProvider(is_configured=bool(api_key or gemini_key))

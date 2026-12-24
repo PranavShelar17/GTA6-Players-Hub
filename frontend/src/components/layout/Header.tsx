@@ -12,7 +12,6 @@ import {
   Cpu, 
   Wrench, 
   Tag, 
-  Users, 
   Newspaper,
   CheckCircle2,
   LayoutDashboard,
@@ -32,7 +31,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { name: "Home", href: "/", icon: Flame, tooltip: "Back to the home page" },
-  { name: "Community", href: "/community", icon: Users, tooltip: "Chat & meet other GTA 6 players" },
+  // Gaming Community skipped for now
   { name: "News", href: "/news", icon: Newspaper, tooltip: "Official GTA 6 news & announcements" },
   { name: "PC Checker", href: "/pc-compatibility", icon: Cpu, tooltip: "Find out if your PC can run GTA 6" },
   { name: "Fix Problems", href: "/problem-solver", icon: Wrench, tooltip: "AI helper for crashes, bugs & errors" },

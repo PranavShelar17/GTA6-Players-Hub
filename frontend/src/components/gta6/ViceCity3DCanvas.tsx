@@ -20,11 +20,9 @@ export function ViceCity3DCanvas() {
     let height = (canvas.height = window.innerHeight);
 
     let mouseX = 0;
-    let mouseY = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
       mouseX = (e.clientX / width - 0.5) * 2;
-      mouseY = (e.clientY / height - 0.5) * 2;
     };
 
     const handleResize = () => {

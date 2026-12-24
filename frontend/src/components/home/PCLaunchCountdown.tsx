@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Monitor, Clock, Zap, AlertTriangle, Radio, Shield, Cpu } from "lucide-react";
+import { Monitor, AlertTriangle, Radio, Shield, Cpu } from "lucide-react";
 
 // Estimated GTA 6 PC release window
 const PC_LAUNCH_DATE = new Date("2027-05-15T00:00:00Z");

@@ -10,8 +10,7 @@ import {
   Search,
   Zap,
   Flame,
-  Radio,
-  Crosshair
+  Radio
 } from "lucide-react";
 import { ThreeDCard } from "@/components/gta6/ThreeDCard";
 

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Cpu, AlertTriangle, ArrowRight, CheckCircle2, Sliders, Crosshair, HardDrive } from "lucide-react";
+import { Cpu, AlertTriangle, ArrowRight, CheckCircle2, Sliders, Crosshair } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ThreeDCard } from "@/components/gta6/ThreeDCard";
 

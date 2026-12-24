@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { MessageSquare, ThumbsUp, Users, ArrowRight, ShieldCheck } from "lucide-react";
+import { MessageSquare, ThumbsUp, Users, ArrowRight } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { HomeCommunityHighlight } from "@/lib/homeApi";
 import { HomePageEmptyState } from "./HomePageEmptyState";

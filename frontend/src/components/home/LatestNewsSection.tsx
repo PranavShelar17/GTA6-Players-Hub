@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Clock, ArrowRight, ShieldCheck } from "lucide-react";
+import { Clock, ArrowRight } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { HomeNewsItem } from "@/lib/homeApi";
@@ -14,7 +14,7 @@ interface LatestNewsSectionProps {
   isFallback?: boolean;
 }
 
-export function LatestNewsSection({ news, isFallback }: LatestNewsSectionProps) {
+export function LatestNewsSection({ news }: LatestNewsSectionProps) {
   if (!news || news.length === 0) {
     return (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">

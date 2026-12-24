@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     AI_PROVIDER: str = "mock"
     AI_API_KEY: Optional[str] = None
     AI_MODEL: str = "gpt-4o-mini"
+    GEMINI_API_KEY: Optional[str] = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     AI_API_BASE_URL: Optional[str] = None
     AI_MAX_TOKENS: int = 1500
     AI_TEMPERATURE: float = 0.5

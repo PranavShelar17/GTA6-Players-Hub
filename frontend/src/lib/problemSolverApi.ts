@@ -128,6 +128,18 @@ export async function fetchAIServiceStatus(): Promise<AIServiceStatus> {
     }
     return await res.json();
   } catch {
+    try {
+      const localRes = await fetch("/api/ai/solve", {
+        method: "GET",
+        cache: "no-store",
+      });
+      if (localRes.ok) {
+        return await localRes.json();
+      }
+    } catch {
+      // Ignore during SSR or when relative fetch is unavailable
+    }
+
     return {
       status: "MOCK_MODE",
       provider: "Local Diagnostic Core",
@@ -316,6 +328,22 @@ function buildOfflineDiagnosticReply(query: string): string {
 If you share your GPU, CPU, and exact error code, I can tailor these steps further.`;
 }
 
+async function callLocalGeminiSolver(
+  query: string
+): Promise<{ reply: string; model: string; tokens_used?: number | null } | null> {
+  try {
+    const res = await fetch("/api/ai/solve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Start a new AI troubleshooting conversation.
  */
@@ -340,6 +368,10 @@ export async function createConversation(
     const now = new Date().toISOString();
     const convId = `local-convo-${Date.now()}`;
     const query = payload.initial_query || payload.title || "Troubleshooting session";
+    const geminiResult = payload.initial_query
+      ? await callLocalGeminiSolver(payload.initial_query)
+      : null;
+
     return {
       id: convId,
       user_id: null,
@@ -363,9 +395,10 @@ export async function createConversation(
               id: `msg-a-${Date.now() + 1}`,
               conversation_id: convId,
               role: "assistant",
-              content: buildOfflineDiagnosticReply(payload.initial_query),
+              content: geminiResult?.reply || buildOfflineDiagnosticReply(payload.initial_query),
               hardware_context_attached: Boolean(payload.include_hardware_context),
-              model_name: "gta6-diagnostic-v1-offline",
+              model_name: geminiResult?.model || "gta6-diagnostic-v1-offline",
+              tokens_used: geminiResult?.tokens_used ?? null,
               created_at: now,
             },
           ]
@@ -487,13 +520,15 @@ export async function sendMessage(
 
     return await res.json();
   } catch {
+    const geminiResult = await callLocalGeminiSolver(payload.content);
     return {
       id: `msg-a-${Date.now()}`,
       conversation_id: conversationId,
       role: "assistant",
-      content: buildOfflineDiagnosticReply(payload.content),
+      content: geminiResult?.reply || buildOfflineDiagnosticReply(payload.content),
       hardware_context_attached: Boolean(payload.include_hardware_context),
-      model_name: "gta6-diagnostic-v1-offline",
+      model_name: geminiResult?.model || "gta6-diagnostic-v1-offline",
+      tokens_used: geminiResult?.tokens_used ?? null,
       created_at: new Date().toISOString(),
     };
   }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { Crosshair, Shield, Activity, Radio, Cpu, Tag, Newspaper, Users, Wrench } from "lucide-react";
+import { Crosshair, Shield, Activity, Cpu, Tag, Newspaper, Users, Wrench } from "lucide-react";
 
 export function ViceCityGamingAtmosphere() {
   const pathname = usePathname();
@@ -78,20 +78,11 @@ export function ViceCityGamingAtmosphere() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    let mouseX = 0;
-    let mouseY = 0;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX = (e.clientX / width - 0.5) * 2;
-      mouseY = (e.clientY / height - 0.5) * 2;
-    };
-
     const handleResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("resize", handleResize);
 
     const particles = Array.from({ length: 30 }, () => ({
@@ -134,7 +125,6 @@ export function ViceCityGamingAtmosphere() {
 
     return () => {
       cancelAnimationFrame(animId);
-      window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);
     };
   }, [theme.primary, theme.secondary]);

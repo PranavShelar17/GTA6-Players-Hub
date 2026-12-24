@@ -13,7 +13,6 @@ import { PlatformPillarsSection } from "./PlatformPillarsSection";
 import { LatestNewsSection } from "./LatestNewsSection";
 import { FeaturedDealsSection } from "./FeaturedDealsSection";
 import { UpcomingEventsSection } from "./UpcomingEventsSection";
-import { CommunityHighlightsSection } from "./CommunityHighlightsSection";
 import { PCCompatibilitySection } from "./PCCompatibilitySection";
 import { ProblemSolverSection } from "./ProblemSolverSection";
 import { HomeSearch } from "./HomeSearch";
@@ -91,12 +90,9 @@ export function HomePageClient() {
         isFallback={isFallback}
       />
 
-      {/* 6. UPCOMING EVENTS & COMMUNITY HIGHLIGHTS */}
+      {/* 6. UPCOMING EVENTS (Gaming Community skipped for now) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <UpcomingEventsSection events={feedData.events} />
-          <CommunityHighlightsSection community={feedData.community} />
-        </div>
+        <UpcomingEventsSection events={feedData.events} />
       </section>
 
       {/* 7. PC COMPATIBILITY QUICK ACCESS */}
