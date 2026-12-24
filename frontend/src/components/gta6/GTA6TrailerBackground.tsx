@@ -1,20 +1,91 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+
+const YT_VIDEO_ID = "QdBZY2fkU-0";
 
 /**
  * 100% Edge-to-Edge GTA 6 Full-Screen Video Background.
- * Covers the entire page from the very top (y = 0px) to the bottom.
- * Guarantees zero letterboxing (black bars) on any screen resolution
- * by maintaining exact 16:9 aspect ratio and scaling to fill 100% of viewport.
+ * Works reliably on both desktop and mobile (including desktop <-> mobile viewport switches)
+ * by combining:
+ * - High-res trailer poster fallback underneath (never blank while buffering or in Low Power Mode)
+ * - Responsive 16:9 cover sizing using 100dvh
+ * - YouTube postMessage play/mute triggers on load, resize, visibilitychange, and first touch
  */
 export function GTA6TrailerBackground() {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [origin, setOrigin] = useState<string>("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
+
+  const sendYTCommand = (func: "playVideo" | "mute") => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(
+        JSON.stringify({ event: "command", func, args: [] }),
+        "https://www.youtube.com"
+      );
+    } catch {
+      // Ignore cross-origin timing errors before iframe initializes
+    }
+  };
+
+  useEffect(() => {
+    const resumePlayback = () => {
+      sendYTCommand("mute");
+      sendYTCommand("playVideo");
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        resumePlayback();
+      }
+    };
+
+    // Re-trigger playback when switching Desktop <-> Mobile or rotating device
+    window.addEventListener("resize", resumePlayback, { passive: true });
+    window.addEventListener("orientationchange", resumePlayback, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    // Fallback unlock on first tap/click if mobile browser blocked initial autoplay
+    window.addEventListener("touchstart", resumePlayback, { once: true, passive: true });
+    window.addEventListener("pointerdown", resumePlayback, { once: true, passive: true });
+
+    const retryTimer = setTimeout(resumePlayback, 1200);
+
+    return () => {
+      clearTimeout(retryTimer);
+      window.removeEventListener("resize", resumePlayback);
+      window.removeEventListener("orientationchange", resumePlayback);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("touchstart", resumePlayback);
+      window.removeEventListener("pointerdown", resumePlayback);
+    };
+  }, []);
+
+  const embedSrc = `https://www.youtube.com/embed/${YT_VIDEO_ID}?autoplay=1&mute=1&controls=0&loop=1&playlist=${YT_VIDEO_ID}&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&start=14&enablejsapi=1${
+    origin ? `&origin=${encodeURIComponent(origin)}` : ""
+  }`;
+
   return (
     <div
-      className="fixed inset-0 z-0 w-screen h-screen overflow-hidden bg-[#04060d] pointer-events-none select-none"
+      className="fixed inset-0 z-0 w-full h-[100dvh] overflow-hidden bg-[#04060d] pointer-events-none select-none"
       aria-hidden="true"
     >
-      {/* ── Ambient Vice City Fallback Glow while YouTube iframe initializes ── */}
+      {/* ── High-res Poster Fallback underneath iframe (visible while buffering or if autoplay blocked) ── */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`https://i.ytimg.com/vi/${YT_VIDEO_ID}/maxresdefault.jpg`}
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover opacity-55 scale-105"
+      />
+
+      {/* ── Ambient Vice City Fallback Glow ── */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -23,19 +94,22 @@ export function GTA6TrailerBackground() {
         }}
       />
 
-      {/* ── 16:9 Edge-to-Edge Trailer Video covering 100% of viewport from top to bottom ── */}
+      {/* ── 16:9 Edge-to-Edge Trailer Video covering 100% of viewport on mobile & desktop ── */}
       <div
-        className="absolute top-1/2 left-1/2 pointer-events-none"
+        className="absolute top-1/2 left-1/2 pointer-events-none -translate-x-1/2 -translate-y-1/2 scale-[1.06] sm:scale-[1.22]"
         style={{
-          width: "max(100vw, 177.78vh)",
-          height: "max(100vh, 56.25vw)",
-          transform: "translate(-50%, -50%) scale(1.22)",
+          width: "max(100vw, 177.78dvh)",
+          height: "max(100dvh, 56.25vw)",
           transformOrigin: "center center",
-          opacity: 1,
         }}
       >
         <iframe
-          src="https://www.youtube.com/embed/QdBZY2fkU-0?autoplay=1&mute=1&controls=0&loop=1&playlist=QdBZY2fkU-0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&start=14&enablejsapi=1"
+          ref={iframeRef}
+          src={embedSrc}
+          onLoad={() => {
+            sendYTCommand("mute");
+            sendYTCommand("playVideo");
+          }}
           title="Grand Theft Auto VI Official Trailer 1 - Background Theme"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           className="w-full h-full border-0 pointer-events-none"
@@ -44,7 +118,7 @@ export function GTA6TrailerBackground() {
         />
       </div>
 
-      {/* ── Balanced Vice City Tint (keeps video bright & clear from top to bottom while preserving text legibility) ── */}
+      {/* ── Balanced Vice City Tint (keeps video bright & clear while preserving text legibility) ── */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
