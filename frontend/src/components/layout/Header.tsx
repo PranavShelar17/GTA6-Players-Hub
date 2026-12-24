@@ -79,16 +79,16 @@ export function Header() {
       {/* 3D Neon Horizon Underline */}
       <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#ff2d8d]/60 to-transparent" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
           
           {/* Logo & Brand */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <span className="font-black text-xl tracking-tight text-white flex items-center gap-2">
-              <span className="gta-chamfer px-2.5 py-1 bg-gradient-to-r from-[#ff5500] via-[#ff2d8d] to-[#ff007f] text-white font-black text-xs tracking-widest shadow-[0_0_20px_rgba(255,45,141,0.6)] group-hover:scale-105 transition-transform duration-200">
+          <Link href="/" className="flex items-center gap-2 group min-w-0">
+            <span className="font-black text-base sm:text-xl tracking-tight text-white flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="gta-chamfer px-2 py-0.5 sm:px-2.5 sm:py-1 bg-gradient-to-r from-[#ff5500] via-[#ff2d8d] to-[#ff007f] text-white font-black text-[10px] sm:text-xs tracking-widest shadow-[0_0_20px_rgba(255,45,141,0.6)] group-hover:scale-105 transition-transform duration-200 shrink-0">
                 GTA VI
               </span>
-              <span className="font-extrabold tracking-wider group-hover:text-[#00f0ff] transition-colors duration-200">
+              <span className="font-extrabold tracking-wide sm:tracking-wider text-sm sm:text-xl truncate group-hover:text-[#00f0ff] transition-colors duration-200">
                 PLAYER HUB
               </span>
             </span>
@@ -280,29 +280,41 @@ export function Header() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex xl:hidden items-center gap-2">
+          <div className="flex xl:hidden items-center gap-1 sm:gap-2 shrink-0">
+            <button
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(new CustomEvent("gta6:open-search"));
+                }
+              }}
+              className="p-1.5 sm:p-2 rounded-lg text-slate-300 hover:text-white hover:bg-[#171b26] transition-colors lg:hidden"
+              title="Search & Compare Lowest Prices"
+              aria-label="Search"
+            >
+              <Search className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
             <NotificationBadge />
             {!isAuthenticated ? (
               <Link
                 href="/login"
-                className="text-xs font-semibold px-2.5 py-1.5 rounded bg-orange-500/10 text-orange-400 sm:hidden"
+                className="text-[11px] font-semibold px-2 py-1 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30 whitespace-nowrap sm:hidden"
               >
                 Log In
               </Link>
             ) : (
               <Link
                 href="/dashboard"
-                className="text-xs font-semibold px-2.5 py-1.5 rounded bg-orange-500/10 text-orange-400 sm:hidden"
+                className="text-[11px] font-semibold px-2 py-1 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30 whitespace-nowrap sm:hidden"
               >
-                Dashboard
+                Hub
               </Link>
             )}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-[#171b26] transition-colors focus:outline-none"
+              className="p-1.5 sm:p-2 rounded-lg text-slate-300 hover:text-white hover:bg-[#171b26] transition-colors focus:outline-none shrink-0"
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
             </button>
           </div>
 

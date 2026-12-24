@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { X, Sparkles, ChevronRight, Newspaper, Tag, Cpu, Wrench, Users } from "lucide-react";
+import { X, Sparkles, ChevronRight, Newspaper, Tag, Cpu, Wrench } from "lucide-react";
 
 const STEPS = [
   {
@@ -37,14 +37,6 @@ const STEPS = [
     href: "/problem-solver",
     cta: "Get Help →",
   },
-  {
-    icon: Users,
-    color: "#22d3ee",
-    title: "Join the community",
-    desc: "Talk to other GTA 6 players, share tips, and stay connected.",
-    href: "/community",
-    cta: "Join Now →",
-  },
 ];
 
 export function NewUserWelcomeBanner() {
@@ -75,7 +67,7 @@ export function NewUserWelcomeBanner() {
       {/* Top neon bar */}
       <div className="h-0.5 w-full" style={{ background: `linear-gradient(90deg, transparent, ${current.color}, transparent)` }} />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-5 pr-10 sm:pr-6 flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-5 relative">
 
         {/* Welcome label */}
         <div className="shrink-0">
@@ -155,7 +147,7 @@ export function NewUserWelcomeBanner() {
         {/* Close */}
         <button
           onClick={dismiss}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors shrink-0"
+          className="absolute top-3 right-3 sm:static p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-colors shrink-0"
           aria-label="Dismiss welcome guide"
         >
           <X className="w-4 h-4" />

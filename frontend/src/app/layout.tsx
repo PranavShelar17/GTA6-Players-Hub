@@ -40,7 +40,7 @@ export default function RootLayout({
           <ViceCityHUD />
 
           <Header />
-          <main className="flex-1 relative z-10">{children}</main>
+          <main className="flex-1 relative z-10 overflow-x-clip w-full">{children}</main>
           <Footer />
         </AuthProvider>
       </body>
