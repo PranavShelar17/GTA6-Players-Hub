@@ -23,6 +23,8 @@ declare global {
       Player: new (
         element: HTMLElement | string,
         options: {
+          width?: string | number;
+          height?: string | number;
           videoId: string;
           playerVars?: Record<string, string | number>;
           events?: {
@@ -60,14 +62,12 @@ export function GTA6TrailerBackground() {
       const vh = el?.clientHeight || window.innerHeight;
       const isPortrait = vh > vw;
 
-      const overscan = isPortrait ? 1.04 : 1.15;
+      const overscan = isPortrait ? 1.02 : 1.08;
       const width = Math.ceil(Math.max(vw, vh * (16 / 9)) * overscan);
       const height = Math.ceil(Math.max(vh, vw * (9 / 16)) * overscan);
 
       setBoxSize({ width, height, isPortrait });
       playerRef.current?.setSize?.(width, height);
-      playerRef.current?.mute();
-      playerRef.current?.playVideo();
     };
 
     updateSize();
@@ -100,6 +100,8 @@ export function GTA6TrailerBackground() {
       if (playerRef.current) return;
 
       playerRef.current = new window.YT.Player(playerHostRef.current, {
+        width: "100%",
+        height: "100%",
         videoId: YT_VIDEO_ID,
         playerVars: {
           autoplay: 1,
@@ -180,9 +182,9 @@ export function GTA6TrailerBackground() {
       className="fixed inset-0 z-0 w-full h-[100dvh] overflow-hidden bg-[#04060d] pointer-events-none select-none"
       aria-hidden="true"
     >
-      {/* ── Dynamically Sized 16:9 YouTube Player ── */}
+      {/* ── Dynamically Sized 16:9 YouTube Player (forces inner iframe to 100% of box) ── */}
       <div
-        className="absolute top-1/2 left-1/2 pointer-events-none -translate-x-1/2 -translate-y-1/2 transition-[width,height] duration-300 ease-out"
+        className="absolute top-1/2 left-1/2 pointer-events-none -translate-x-1/2 -translate-y-1/2 transition-[width,height] duration-300 ease-out [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0 [&_iframe]:pointer-events-none"
         style={
           boxSize
             ? {
