@@ -10,104 +10,169 @@ interface VideoBoxSize {
   isPortrait: boolean;
 }
 
+interface YTPlayerInstance {
+  mute: () => void;
+  playVideo: () => void;
+  setSize?: (w: number, h: number) => void;
+  destroy?: () => void;
+}
+
+declare global {
+  interface Window {
+    YT?: {
+      Player: new (
+        element: HTMLElement | string,
+        options: {
+          videoId: string;
+          playerVars?: Record<string, string | number>;
+          events?: {
+            onReady?: (e: { target: YTPlayerInstance }) => void;
+            onStateChange?: (e: { data: number; target: YTPlayerInstance }) => void;
+          };
+        }
+      ) => YTPlayerInstance;
+      PlayerState?: {
+        PLAYING: number;
+        ENDED: number;
+      };
+    };
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
 /**
  * 100% Edge-to-Edge GTA 6 Full-Screen Video Background.
- * Dynamically recalculates exact 16:9 cover dimensions whenever the device,
- * viewport, or orientation changes (Desktop <-> Tablet <-> Mobile).
+ * Uses the official YouTube IFrame Player API + ResizeObserver + animated Ken Burns
+ * poster fallback so it works cleanly on Desktop AND Mobile (e.g. Samsung Galaxy A55).
  */
 export function GTA6TrailerBackground() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const [origin, setOrigin] = useState<string>("");
+  const playerHostRef = useRef<HTMLDivElement | null>(null);
+  const playerRef = useRef<YTPlayerInstance | null>(null);
   const [boxSize, setBoxSize] = useState<VideoBoxSize | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
+  // Dynamically compute exact 16:9 cover dimensions on mount, resize, and device switch
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setOrigin(window.location.origin);
-    }
-  }, []);
-
-  const sendYTCommand = (func: "playVideo" | "mute") => {
-    const win = iframeRef.current?.contentWindow;
-    if (!win) return;
-    try {
-      win.postMessage(
-        JSON.stringify({ event: "command", func, args: [] }),
-        "https://www.youtube.com"
-      );
-    } catch {
-      // Ignore cross-origin timing errors before iframe initializes
-    }
-  };
-
-  useEffect(() => {
-    const updateSizeAndPlay = () => {
+    const updateSize = () => {
       const el = containerRef.current;
       const vw = el?.clientWidth || window.innerWidth;
       const vh = el?.clientHeight || window.innerHeight;
       const isPortrait = vh > vw;
 
-      // Exact 16:9 cover calculation for current device viewport
-      // Add slight overscan (1.04 on portrait mobile, 1.15 on landscape/desktop) to hide YouTube chrome
       const overscan = isPortrait ? 1.04 : 1.15;
-      const coverWidth = Math.max(vw, vh * (16 / 9)) * overscan;
-      const coverHeight = Math.max(vh, vw * (9 / 16)) * overscan;
+      const width = Math.ceil(Math.max(vw, vh * (16 / 9)) * overscan);
+      const height = Math.ceil(Math.max(vh, vw * (9 / 16)) * overscan);
 
-      setBoxSize({
-        width: Math.ceil(coverWidth),
-        height: Math.ceil(coverHeight),
-        isPortrait,
-      });
-
-      sendYTCommand("mute");
-      sendYTCommand("playVideo");
+      setBoxSize({ width, height, isPortrait });
+      playerRef.current?.setSize?.(width, height);
+      playerRef.current?.mute();
+      playerRef.current?.playVideo();
     };
 
-    updateSizeAndPlay();
+    updateSize();
 
     const observer =
       typeof ResizeObserver !== "undefined" && containerRef.current
-        ? new ResizeObserver(() => updateSizeAndPlay())
+        ? new ResizeObserver(() => updateSize())
         : null;
 
     if (observer && containerRef.current) {
       observer.observe(containerRef.current);
     }
 
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        sendYTCommand("mute");
-        sendYTCommand("playVideo");
-      }
-    };
-
-    const resumePlayback = () => {
-      sendYTCommand("mute");
-      sendYTCommand("playVideo");
-    };
-
-    window.addEventListener("resize", updateSizeAndPlay, { passive: true });
-    window.addEventListener("orientationchange", updateSizeAndPlay, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibility);
-    window.addEventListener("touchstart", resumePlayback, { once: true, passive: true });
-    window.addEventListener("pointerdown", resumePlayback, { once: true, passive: true });
-
-    const retryTimer = setTimeout(resumePlayback, 1200);
+    window.addEventListener("resize", updateSize, { passive: true });
+    window.addEventListener("orientationchange", updateSize, { passive: true });
 
     return () => {
-      clearTimeout(retryTimer);
       observer?.disconnect();
-      window.removeEventListener("resize", updateSizeAndPlay);
-      window.removeEventListener("orientationchange", updateSizeAndPlay);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("touchstart", resumePlayback);
-      window.removeEventListener("pointerdown", resumePlayback);
+      window.removeEventListener("resize", updateSize);
+      window.removeEventListener("orientationchange", updateSize);
     };
   }, []);
 
-  const embedSrc = `https://www.youtube.com/embed/${YT_VIDEO_ID}?autoplay=1&mute=1&controls=0&loop=1&playlist=${YT_VIDEO_ID}&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&start=14&enablejsapi=1${
-    origin ? `&origin=${encodeURIComponent(origin)}` : ""
-  }`;
+  // Load official YouTube IFrame Player API & handle mobile autoplay unlock
+  useEffect(() => {
+    let destroyed = false;
+
+    const initPlayer = () => {
+      if (destroyed || !playerHostRef.current || !window.YT?.Player) return;
+      if (playerRef.current) return;
+
+      playerRef.current = new window.YT.Player(playerHostRef.current, {
+        videoId: YT_VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          controls: 0,
+          loop: 1,
+          playlist: YT_VIDEO_ID,
+          playsinline: 1,
+          rel: 0,
+          iv_load_policy: 3,
+          disablekb: 1,
+          fs: 0,
+          start: 14,
+          modestbranding: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: (e) => {
+            e.target.mute();
+            e.target.playVideo();
+          },
+          onStateChange: (e) => {
+            if (e.data === 1) {
+              setIsPlaying(true);
+            } else if (e.data === 0) {
+              e.target.playVideo();
+            }
+          },
+        },
+      });
+    };
+
+    if (window.YT?.Player) {
+      initPlayer();
+    } else {
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        prevReady?.();
+        initPlayer();
+      };
+
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+    }
+
+    const unlockPlayback = () => {
+      playerRef.current?.mute();
+      playerRef.current?.playVideo();
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        unlockPlayback();
+      }
+    };
+
+    window.addEventListener("touchstart", unlockPlayback, { passive: true });
+    window.addEventListener("pointerdown", unlockPlayback, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      destroyed = true;
+      window.removeEventListener("touchstart", unlockPlayback);
+      window.removeEventListener("pointerdown", unlockPlayback);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      playerRef.current?.destroy?.();
+      playerRef.current = null;
+    };
+  }, []);
 
   return (
     <div
@@ -115,24 +180,7 @@ export function GTA6TrailerBackground() {
       className="fixed inset-0 z-0 w-full h-[100dvh] overflow-hidden bg-[#04060d] pointer-events-none select-none"
       aria-hidden="true"
     >
-      {/* ── High-res Poster Fallback underneath iframe ── */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`https://i.ytimg.com/vi/${YT_VIDEO_ID}/maxresdefault.jpg`}
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-55 scale-105"
-      />
-
-      {/* ── Ambient Vice City Fallback Glow ── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle at 30% 25%, rgba(255, 45, 141, 0.25), transparent 55%), radial-gradient(circle at 75% 70%, rgba(0, 240, 255, 0.2), transparent 55%)",
-        }}
-      />
-
-      {/* ── Dynamically Sized 16:9 Edge-to-Edge Trailer Video ── */}
+      {/* ── Dynamically Sized 16:9 YouTube Player ── */}
       <div
         className="absolute top-1/2 left-1/2 pointer-events-none -translate-x-1/2 -translate-y-1/2 transition-[width,height] duration-300 ease-out"
         style={
@@ -147,20 +195,27 @@ export function GTA6TrailerBackground() {
               }
         }
       >
-        <iframe
-          ref={iframeRef}
-          src={embedSrc}
-          onLoad={() => {
-            sendYTCommand("mute");
-            sendYTCommand("playVideo");
-          }}
-          title="Grand Theft Auto VI Official Trailer 1 - Background Theme"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          className="w-full h-full border-0 pointer-events-none"
-          tabIndex={-1}
-          aria-hidden="true"
-        />
+        <div ref={playerHostRef} className="w-full h-full pointer-events-none" />
       </div>
+
+      {/* ── Smooth Animated Poster Overlay (hides mobile YouTube Play button until video actually plays) ── */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`https://i.ytimg.com/vi/${YT_VIDEO_ID}/maxresdefault.jpg`}
+        alt=""
+        className={`absolute inset-0 w-full h-full object-cover animate-gta6-kenburns transition-opacity duration-700 pointer-events-none ${
+          isPlaying ? "opacity-0" : "opacity-70"
+        }`}
+      />
+
+      {/* ── Ambient Vice City Fallback Glow ── */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle at 30% 25%, rgba(255, 45, 141, 0.25), transparent 55%), radial-gradient(circle at 75% 70%, rgba(0, 240, 255, 0.2), transparent 55%)",
+        }}
+      />
 
       {/* ── Balanced Vice City Tint ── */}
       <div
