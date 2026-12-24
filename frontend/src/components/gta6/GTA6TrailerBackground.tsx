@@ -4,17 +4,22 @@ import React, { useEffect, useRef, useState } from "react";
 
 const YT_VIDEO_ID = "QdBZY2fkU-0";
 
+interface VideoBoxSize {
+  width: number;
+  height: number;
+  isPortrait: boolean;
+}
+
 /**
  * 100% Edge-to-Edge GTA 6 Full-Screen Video Background.
- * Works reliably on both desktop and mobile (including desktop <-> mobile viewport switches)
- * by combining:
- * - High-res trailer poster fallback underneath (never blank while buffering or in Low Power Mode)
- * - Responsive 16:9 cover sizing using 100dvh
- * - YouTube postMessage play/mute triggers on load, resize, visibilitychange, and first touch
+ * Dynamically recalculates exact 16:9 cover dimensions whenever the device,
+ * viewport, or orientation changes (Desktop <-> Tablet <-> Mobile).
  */
 export function GTA6TrailerBackground() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [origin, setOrigin] = useState<string>("");
+  const [boxSize, setBoxSize] = useState<VideoBoxSize | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -36,23 +41,54 @@ export function GTA6TrailerBackground() {
   };
 
   useEffect(() => {
+    const updateSizeAndPlay = () => {
+      const el = containerRef.current;
+      const vw = el?.clientWidth || window.innerWidth;
+      const vh = el?.clientHeight || window.innerHeight;
+      const isPortrait = vh > vw;
+
+      // Exact 16:9 cover calculation for current device viewport
+      // Add slight overscan (1.04 on portrait mobile, 1.15 on landscape/desktop) to hide YouTube chrome
+      const overscan = isPortrait ? 1.04 : 1.15;
+      const coverWidth = Math.max(vw, vh * (16 / 9)) * overscan;
+      const coverHeight = Math.max(vh, vw * (9 / 16)) * overscan;
+
+      setBoxSize({
+        width: Math.ceil(coverWidth),
+        height: Math.ceil(coverHeight),
+        isPortrait,
+      });
+
+      sendYTCommand("mute");
+      sendYTCommand("playVideo");
+    };
+
+    updateSizeAndPlay();
+
+    const observer =
+      typeof ResizeObserver !== "undefined" && containerRef.current
+        ? new ResizeObserver(() => updateSizeAndPlay())
+        : null;
+
+    if (observer && containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        sendYTCommand("mute");
+        sendYTCommand("playVideo");
+      }
+    };
+
     const resumePlayback = () => {
       sendYTCommand("mute");
       sendYTCommand("playVideo");
     };
 
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        resumePlayback();
-      }
-    };
-
-    // Re-trigger playback when switching Desktop <-> Mobile or rotating device
-    window.addEventListener("resize", resumePlayback, { passive: true });
-    window.addEventListener("orientationchange", resumePlayback, { passive: true });
+    window.addEventListener("resize", updateSizeAndPlay, { passive: true });
+    window.addEventListener("orientationchange", updateSizeAndPlay, { passive: true });
     document.addEventListener("visibilitychange", handleVisibility);
-
-    // Fallback unlock on first tap/click if mobile browser blocked initial autoplay
     window.addEventListener("touchstart", resumePlayback, { once: true, passive: true });
     window.addEventListener("pointerdown", resumePlayback, { once: true, passive: true });
 
@@ -60,8 +96,9 @@ export function GTA6TrailerBackground() {
 
     return () => {
       clearTimeout(retryTimer);
-      window.removeEventListener("resize", resumePlayback);
-      window.removeEventListener("orientationchange", resumePlayback);
+      observer?.disconnect();
+      window.removeEventListener("resize", updateSizeAndPlay);
+      window.removeEventListener("orientationchange", updateSizeAndPlay);
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("touchstart", resumePlayback);
       window.removeEventListener("pointerdown", resumePlayback);
@@ -74,10 +111,11 @@ export function GTA6TrailerBackground() {
 
   return (
     <div
+      ref={containerRef}
       className="fixed inset-0 z-0 w-full h-[100dvh] overflow-hidden bg-[#04060d] pointer-events-none select-none"
       aria-hidden="true"
     >
-      {/* ── High-res Poster Fallback underneath iframe (visible while buffering or if autoplay blocked) ── */}
+      {/* ── High-res Poster Fallback underneath iframe ── */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`https://i.ytimg.com/vi/${YT_VIDEO_ID}/maxresdefault.jpg`}
@@ -94,14 +132,20 @@ export function GTA6TrailerBackground() {
         }}
       />
 
-      {/* ── 16:9 Edge-to-Edge Trailer Video covering 100% of viewport on mobile & desktop ── */}
+      {/* ── Dynamically Sized 16:9 Edge-to-Edge Trailer Video ── */}
       <div
-        className="absolute top-1/2 left-1/2 pointer-events-none -translate-x-1/2 -translate-y-1/2 scale-[1.06] sm:scale-[1.22]"
-        style={{
-          width: "max(100vw, 177.78dvh)",
-          height: "max(100dvh, 56.25vw)",
-          transformOrigin: "center center",
-        }}
+        className="absolute top-1/2 left-1/2 pointer-events-none -translate-x-1/2 -translate-y-1/2 transition-[width,height] duration-300 ease-out"
+        style={
+          boxSize
+            ? {
+                width: `${boxSize.width}px`,
+                height: `${boxSize.height}px`,
+              }
+            : {
+                width: "max(100vw, 177.78dvh)",
+                height: "max(100dvh, 56.25vw)",
+              }
+        }
       >
         <iframe
           ref={iframeRef}
@@ -118,7 +162,7 @@ export function GTA6TrailerBackground() {
         />
       </div>
 
-      {/* ── Balanced Vice City Tint (keeps video bright & clear while preserving text legibility) ── */}
+      {/* ── Balanced Vice City Tint ── */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
